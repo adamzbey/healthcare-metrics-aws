@@ -31,7 +31,7 @@ VT 62%), weekend vs weekday staffing (13; 3.25 vs 3.90 HPRD), days below the fed
 3. **Average staffing by state and type** (08). Non-profit 4.40, government 4.18, for-profit 3.65 HPRD
    (for-profit = 10,523 of 14,358 homes). Highest: AK 6.01, OR 5.01, ND 4.65. Lowest: MO 3.24,
    IL 3.25, TX 3.30.
-4. **Length of stay** (11). No admission or discharge dates exist in the 16 files. Census is the
+4. **Length of stay** (11). No admission or discharge dates exist in any of the source files. Census is the
    stand-in: average residents a day were 1,213,685 in April, 1,214,462 in May and 1,216,502 in
    June (+0.2%), so the trend is flat.
 

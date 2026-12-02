@@ -21,7 +21,7 @@ to an interactive Streamlit dashboard. AWS services only.
 | `scripts/` | CloudShell scripts: `config.sh`, `01_setup.sh` … `08_deploy_dashboard.sh`, `cleanup.sh` |
 | `local/` | Run the full pipeline on a laptop (`run_pipeline_local.py`) + sample PBJ generator |
 | `tests/` | pytest: ingestion (fake Drive + moto) and transformations (Spark) |
-| `docs/` | Solution design, data dictionary, metric catalog, data profile, SME approval request |
+| `docs/` | Solution design, data dictionary, metric catalog, data profile, SME approval request, requirements check (`requirements_check.md`) |
 
 ## Deploy (AWS CloudShell, us-east-1)
 
