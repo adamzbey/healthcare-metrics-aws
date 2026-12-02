@@ -40,7 +40,7 @@ for role in "$INGEST_ROLE" "$GLUE_ROLE" "$SFN_ROLE" "$SCHEDULER_ROLE" "$DASH_TAS
 done
 
 say "log groups"
-for lg in "/aws/lambda/${INGEST_LAMBDA}" "$DASH_LOG_GROUP" "/aws-glue/jobs/output" "/aws-glue/jobs/error" "/aws-glue/jobs/logs-v2" "/aws-glue/crawlers"; do
+for lg in "/aws/lambda/${INGEST_LAMBDA}" "$DASH_LOG_GROUP"; do   # /aws-glue/* groups are shared by every Glue job in the account, so they are left alone
   aws logs delete-log-group --log-group-name "$lg" 2>/dev/null; done
 
 say "checks (each line should say gone)"

@@ -10,6 +10,6 @@ SELECT ccn, provider_name, state,
        ROUND(weekend_drop_pct * 100, 1)       AS weekend_drop_pct,
        nursing_turnover_pct
 FROM hm_gold.agg_facility_quarter
-WHERE avg_daily_census >= 30
+WHERE avg_daily_census >= 30 AND total_hprd >= 1
 ORDER BY pct_days_below_fed_min DESC, contract_hrs_pct DESC
 LIMIT 25;

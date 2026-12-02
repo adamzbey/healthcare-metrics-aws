@@ -163,7 +163,7 @@ with tabs[2]:
         low = q(f"""SELECT provider_name, city, state, ownership_type, ROUND(avg_daily_census,0) residents,
                            total_hprd, residents_per_nurse_on_duty, ROUND(pct_days_below_fed_min*100,0) pct_days_below_min,
                            ROUND(contract_hrs_pct*100,1) contract_pct, overall_rating
-                    FROM {{db}}.agg_facility_quarter WHERE avg_daily_census >= 30 {where_state}
+                    FROM {{db}}.agg_facility_quarter WHERE avg_daily_census >= 30 AND total_hprd >= 1 {where_state}
                     ORDER BY total_hprd LIMIT 15""")
         st.dataframe(low, use_container_width=True, hide_index=True)
         top = q(f"""SELECT provider_name, state, SUM(resident_days) resident_days FROM {{db}}.agg_facility_quarter
@@ -226,7 +226,7 @@ with tabs[5]:
     if has_pbj:
         ot = q(f"""SELECT provider_name, state, ROUND(avg_daily_census,0) residents, total_hprd,
                           ROUND(pct_days_below_fed_min*100,0) pct_days_below_min, ROUND(contract_hrs_pct*100,1) contract_pct
-                   FROM {{db}}.agg_facility_quarter WHERE avg_daily_census >= 30 {where_state}
+                   FROM {{db}}.agg_facility_quarter WHERE avg_daily_census >= 30 AND total_hprd >= 1 {where_state}
                    ORDER BY pct_days_below_fed_min DESC, contract_hrs_pct DESC LIMIT 10""")
         st.dataframe(ot, hide_index=True, use_container_width=True)
     st.markdown("**3. Average staffing by state and facility type** (ownership):")
