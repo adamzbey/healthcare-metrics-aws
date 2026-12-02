@@ -47,9 +47,12 @@ aws ecs register-task-definition --family "$DASH_TASK" --requires-compatibilitie
                       {\"name\":\"ATHENA_WORKGROUP\",\"value\":\"${ATHENA_WG}\"},{\"name\":\"AWS_DEFAULT_REGION\",\"value\":\"${AWS_REGION}\"}],
      \"logConfiguration\":{\"logDriver\":\"awslogs\",\"options\":{\"awslogs-group\":\"${DASH_LOG_GROUP}\",\"awslogs-region\":\"${AWS_REGION}\",\"awslogs-stream-prefix\":\"dash\"}}}]" >/dev/null
 
-TASK=$(aws ecs run-task --cluster "$DASH_CLUSTER" --launch-type FARGATE --task-definition "$DASH_TASK" \
-  --network-configuration "awsvpcConfiguration={subnets=[$SUBNET],securityGroups=[$SG],assignPublicIp=ENABLED}" \
-  --query 'tasks[0].taskArn' --output text)
+for i in 1 2 3 4 5 6; do   # a brand-new task role can take ~30 s before ECS may assume it
+  TASK=$(aws ecs run-task --cluster "$DASH_CLUSTER" --launch-type FARGATE --task-definition "$DASH_TASK" \
+    --network-configuration "awsvpcConfiguration={subnets=[$SUBNET],securityGroups=[$SG],assignPublicIp=ENABLED}" \
+    --query 'tasks[0].taskArn' --output text) && break
+  echo "task role not ready yet, retrying in 10 s"; sleep 10
+done
 echo "waiting for task to start..."; aws ecs wait tasks-running --cluster "$DASH_CLUSTER" --tasks "$TASK"
 ENI=$(aws ecs describe-tasks --cluster "$DASH_CLUSTER" --tasks "$TASK" --query "tasks[0].attachments[0].details[?name=='networkInterfaceId'].value" --output text)
 IP=$(aws ec2 describe-network-interfaces --network-interface-ids "$ENI" --query 'NetworkInterfaces[0].Association.PublicIp' --output text)
