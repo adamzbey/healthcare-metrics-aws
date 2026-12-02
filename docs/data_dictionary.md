@@ -9,7 +9,7 @@
 | FY_2024_SNF_VBP_Facility_Performance.csv | **Yes** | facility | 30-day risk-standardised readmission rate |
 | NH_QualityMsr_Claims_Oct2024.csv | **Yes** | facility × measure | Short-stay rehospitalisation (521), ED visits (522), long-stay hospitalisations (551/552) |
 | NH_StateUSAverages_Oct2024.csv | **Yes** (silver) | state | CMS's own state benchmarks, for sanity checks |
-| The other 11 CSVs + data dictionary PDF | Landed in raw only | various | Inspections, citations, penalties, ownership, vaccination, QRP: not needed for the chosen metrics, kept for later |
+| The other 16 CSVs + data dictionary PDF | Landed in raw only | various | Inspections, citations, penalties, ownership, vaccination, QRP: not needed for the chosen metrics, kept for later |
 
 Join key everywhere: **CCN** (CMS Certification Number), 6 characters. PBJ calls it `PROVNUM`;
 it is left-padded with zeros because spreadsheets drop the leading zero (015009 → 15009).
