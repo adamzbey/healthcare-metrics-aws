@@ -1,0 +1,190 @@
+{
+  "_comment": "Maps each Google Drive file to a dataset name in the data lake. 'pattern' is a regular expression matched against the Drive file name. 'used' = the file feeds the warehouse today; unused files are still landed in the raw zone so they are available later.",
+  "drive_folder_ids": [
+    "15KqJ1MZ7JcgAkOfqcaWcALWkG0dh3jpE"
+  ],
+  "drive_file_ids": [
+    "1kZMZFGfTLdcwmdhjDPZh2-XE2_gOBRCz"
+  ],
+  "datasets": [
+    {
+      "name": "pbj_daily_nurse_staffing",
+      "pattern": "^PBJ_Daily_Nurse_Staffing_.*\\.csv$",
+      "used": true,
+      "grain": "facility x day",
+      "load": "append by quarter"
+    },
+    {
+      "name": "nh_provider_info",
+      "pattern": "^NH_ProviderInfo_.*\\.csv$",
+      "used": true,
+      "grain": "facility",
+      "load": "snapshot"
+    },
+    {
+      "name": "snf_vbp_facility",
+      "pattern": "^FY_\\d{4}_SNF_VBP_Facility_Performance\\.csv$",
+      "used": true,
+      "grain": "facility",
+      "load": "snapshot"
+    },
+    {
+      "name": "nh_state_us_averages",
+      "pattern": "^NH_StateUSAverages_.*\\.csv$",
+      "used": true,
+      "grain": "state",
+      "load": "snapshot"
+    },
+    {
+      "name": "nh_quality_claims",
+      "pattern": "^NH_QualityMsr_Claims_.*\\.csv$",
+      "used": true,
+      "grain": "facility x measure",
+      "load": "snapshot"
+    },
+    {
+      "name": "snf_vbp_aggregate",
+      "pattern": "^FY_\\d{4}_SNF_VBP_Aggregate_Performance\\.csv$",
+      "used": false,
+      "grain": "nation",
+      "load": "snapshot"
+    },
+    {
+      "name": "nh_quality_mds",
+      "pattern": "^NH_QualityMsr_MDS_.*\\.csv$",
+      "used": false,
+      "grain": "facility x measure x quarter",
+      "load": "snapshot"
+    },
+    {
+      "name": "nh_health_citations",
+      "pattern": "^NH_HealthCitations_.*\\.csv$",
+      "used": false,
+      "grain": "citation",
+      "load": "snapshot"
+    },
+    {
+      "name": "nh_fire_safety_citations",
+      "pattern": "^NH_FireSafetyCitations_.*\\.csv$",
+      "used": false,
+      "grain": "citation",
+      "load": "snapshot"
+    },
+    {
+      "name": "nh_penalties",
+      "pattern": "^NH_Penalties_.*\\.csv$",
+      "used": false,
+      "grain": "penalty",
+      "load": "snapshot"
+    },
+    {
+      "name": "nh_ownership",
+      "pattern": "^NH_Ownership_.*\\.csv$",
+      "used": false,
+      "grain": "facility x owner",
+      "load": "snapshot"
+    },
+    {
+      "name": "nh_survey_summary",
+      "pattern": "^NH_SurveySummary_.*\\.csv$",
+      "used": false,
+      "grain": "facility x survey cycle",
+      "load": "snapshot"
+    },
+    {
+      "name": "nh_survey_dates",
+      "pattern": "^NH_SurveyDates_.*\\.csv$",
+      "used": false,
+      "grain": "survey",
+      "load": "snapshot"
+    },
+    {
+      "name": "nh_citation_descriptions",
+      "pattern": "^NH_CitationDescriptions_.*\\.csv$",
+      "used": false,
+      "grain": "deficiency tag",
+      "load": "snapshot"
+    },
+    {
+      "name": "nh_hlth_inspec_cutpoints",
+      "pattern": "^NH_HlthInspecCutpointsState_.*\\.csv$",
+      "used": false,
+      "grain": "state",
+      "load": "snapshot"
+    },
+    {
+      "name": "nh_data_collection_intervals",
+      "pattern": "^NH_DataCollectionIntervals_.*\\.csv$",
+      "used": false,
+      "grain": "measure",
+      "load": "snapshot"
+    },
+    {
+      "name": "nh_covid_vax_provider",
+      "pattern": "^NH_CovidVaxProvider_.*\\.csv$",
+      "used": false,
+      "grain": "facility",
+      "load": "snapshot"
+    },
+    {
+      "name": "nh_covid_vax_averages",
+      "pattern": "^NH_CovidVaxAverages_.*\\.csv$",
+      "used": false,
+      "grain": "state",
+      "load": "snapshot"
+    },
+    {
+      "name": "snf_qrp_provider",
+      "pattern": "^Skilled_Nursing_Facility_Quality_Reporting_Program_Provider_Data_.*\\.csv$",
+      "used": false,
+      "grain": "facility x measure",
+      "load": "snapshot"
+    },
+    {
+      "name": "snf_qrp_national",
+      "pattern": "^Skilled_Nursing_Facility_Quality_Reporting_Program_National_Data_.*\\.csv$",
+      "used": false,
+      "grain": "nation x measure",
+      "load": "snapshot"
+    },
+    {
+      "name": "swing_bed_snf",
+      "pattern": "^Swing_Bed_SNF_data_.*\\.csv$",
+      "used": false,
+      "grain": "hospital x measure",
+      "load": "snapshot"
+    },
+    {
+      "name": "reference_docs",
+      "pattern": "\\.pdf$",
+      "used": false,
+      "grain": "document",
+      "load": "snapshot"
+    }
+  ],
+  "public_files": {
+    "1kZMZFGfTLdcwmdhjDPZh2-XE2_gOBRCz": "PBJ_Daily_Nurse_Staffing_Q2_2024.csv",
+    "1gsofjXa-DHRPgPw0iZQa3cl4VqVP74jb": "NH_ProviderInfo_Oct2024.csv",
+    "1Y0MmHkoEPxGmskw_8uNnXPtspmD3p2q5": "FY_2024_SNF_VBP_Facility_Performance.csv",
+    "1NR45DPa9HXP-s5A7Ndhz-iYoJTsJ_7BD": "FY_2024_SNF_VBP_Aggregate_Performance.csv",
+    "1yxljFr7-LvdDb_P9F1MF3ay4WMBHOzqS": "NH_StateUSAverages_Oct2024.csv",
+    "1IBadw_ynrg7490SBFLAqF1CLg5g9eRWS": "NH_QualityMsr_Claims_Oct2024.csv",
+    "1TEMM6ys5VCV_oR8f_QAL76lWN7xwSsaH": "NH_QualityMsr_MDS_Oct2024.csv",
+    "1wJoDADfsLkshVV6sjzgW7AzWuhHlIlpQ": "NH_HealthCitations_Oct2024.csv",
+    "1VZyHsyW3RYRdJMJ7FEKKeGrnso0ZqA6s": "NH_FireSafetyCitations_Oct2024.csv",
+    "1Gxns46GuOgj_7ArMwJ6z5Zgwe-i3QK7f": "NH_Penalties_Oct2024.csv",
+    "1zbgM-RNyW4kZrn8cnO6k43Qb89jn7a2a": "NH_Ownership_Oct2024.csv",
+    "1RS1QhhSahGOPcfPtqWkMMQRcEvXr3dKu": "NH_SurveySummary_Oct2024.csv",
+    "1DlTQXPB53nGwTjPVDApVYnPViJLHqVp2": "NH_SurveyDates_Oct2024.csv",
+    "18IEAj9oG1uRmeO9kWgx2q8MsLpTK8-5d": "NH_CitationDescriptions_Oct2024.csv",
+    "14vN0wyWb1ZqLsZxtdbbegasfNNZj6ft3": "NH_HlthInspecCutpointsState_Oct2024.csv",
+    "1OiJv5KWFrvgVUWsxF5vE41M04iq7Wi-H": "NH_DataCollectionIntervals_Oct2024.csv",
+    "16IUwBdPpf69v8hL-yW6SnjnzE4kpjzaD": "NH_CovidVaxProvider_20241027.csv",
+    "1bG1KO7gbmkNW2dXs34wxwZX2tfzggJiy": "NH_CovidVaxAverages_20241027.csv",
+    "1qITfNH6YwL2LfIatnjMHZQMW2OX9dwG6": "Skilled_Nursing_Facility_Quality_Reporting_Program_Provider_Data_Oct2024.csv",
+    "1VDI8qyCXLzPjaB33p8PoXnZ2KS_uARNg": "Skilled_Nursing_Facility_Quality_Reporting_Program_National_Data_Oct2024.csv",
+    "1fu0evLTuqQ6zH1u5ZqOLQd3wGDK9mWO8": "Swing_Bed_SNF_data_Oct2024.csv",
+    "1Rvd35DqNLP8nAmjLMYclvMTtJefmg2wW": "NH_Data_Dictionary.pdf"
+  },
+  "_comment_public_files": "Used when no Google credential is configured (auth mode 'public'): each file is shared 'anyone with the link', so it can be downloaded by id without a Google Cloud project. Folder listing needs an API key or service account, so in public mode the file list is fixed here."
+}
