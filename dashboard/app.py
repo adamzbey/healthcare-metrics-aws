@@ -210,7 +210,7 @@ with tabs[4]:
                      labels={"contract_pct": "% of hours from contract staff", "state": ""}, title="Contract vs. permanent staff - top 15 states")
         a.plotly_chart(style(fig, 340), use_container_width=True)
         d = q("SELECT work_date, day_of_week, is_weekend, total_hprd FROM {db}.agg_national_day ORDER BY work_date")
-        d["day type"] = d["is_weekend"].map({True: "Weekend", False: "Weekday"})
+        d["day type"] = d["is_weekend"].astype(str).str.lower().map({"true": "Weekend", "false": "Weekday"})  # Athena returns "true"/"false" text; duckdb returns bools
         fig = px.scatter(d, x="work_date", y="total_hprd", color="day type", color_discrete_sequence=[BLUE, ORANGE],
                          labels={"total_hprd": "Nurse HPRD", "work_date": ""}, title="Daily staffing - weekends dip")
         fig.update_traces(marker_size=8)
