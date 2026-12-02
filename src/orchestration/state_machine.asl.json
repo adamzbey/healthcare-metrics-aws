@@ -1,0 +1,58 @@
+{
+  "Comment": "Healthcare Metrics pipeline: Google Drive -> S3 raw -> Glue silver -> Glue gold -> Glue Data Catalog (Athena). Placeholders __X__ are filled by scripts/05_deploy_pipeline.sh",
+  "StartAt": "IngestFromGoogleDrive",
+  "States": {
+    "IngestFromGoogleDrive": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {"FunctionName": "__INGEST_LAMBDA__", "Payload.$": "$"},
+      "ResultSelector": {"ingest.$": "$.Payload"},
+      "ResultPath": "$.result",
+      "Retry": [{"ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException", "States.TaskFailed"], "IntervalSeconds": 30, "MaxAttempts": 2, "BackoffRate": 2}],
+      "Next": "AnythingNew?"
+    },
+    "AnythingNew?": {
+      "Type": "Choice",
+      "Choices": [{"Variable": "$.result.ingest.has_changes", "BooleanEquals": true, "Next": "RawToSilver"}],
+      "Default": "NoNewFiles"
+    },
+    "NoNewFiles": {"Type": "Succeed", "Comment": "Incremental run: nothing changed in Google Drive, so nothing is reprocessed (no Glue cost)."},
+    "RawToSilver": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {"JobName": "__JOB_SILVER__", "Arguments": {"--DATASETS.$": "$.result.ingest.datasets_changed"}},
+      "ResultPath": "$.silver",
+      "Retry": [{"ErrorEquals": ["Glue.ConcurrentRunsExceededException"], "IntervalSeconds": 60, "MaxAttempts": 3, "BackoffRate": 2}],
+      "Next": "SilverToGold"
+    },
+    "SilverToGold": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {"JobName": "__JOB_GOLD__"},
+      "ResultPath": "$.gold",
+      "Next": "CatalogTables"
+    },
+    "CatalogTables": {
+      "Type": "Parallel",
+      "ResultPath": null,
+      "Branches": [
+        {"StartAt": "StartSilverCrawler", "States": {
+          "StartSilverCrawler": {"Type": "Task", "Resource": "arn:aws:states:::aws-sdk:glue:startCrawler", "Parameters": {"Name": "__CRAWLER_SILVER__"}, "ResultPath": null, "Next": "WaitSilver",
+            "Catch": [{"ErrorEquals": ["Glue.CrawlerRunningException"], "ResultPath": null, "Next": "WaitSilver"}]},
+          "WaitSilver": {"Type": "Wait", "Seconds": 30, "Next": "SilverStatus"},
+          "SilverStatus": {"Type": "Task", "Resource": "arn:aws:states:::aws-sdk:glue:getCrawler", "Parameters": {"Name": "__CRAWLER_SILVER__"}, "ResultSelector": {"state.$": "$.Crawler.State"}, "ResultPath": "$.c", "Next": "SilverDone?"},
+          "SilverDone?": {"Type": "Choice", "Choices": [{"Variable": "$.c.state", "StringEquals": "READY", "Next": "SilverCatalogued"}], "Default": "WaitSilver"},
+          "SilverCatalogued": {"Type": "Succeed"}}},
+        {"StartAt": "StartGoldCrawler", "States": {
+          "StartGoldCrawler": {"Type": "Task", "Resource": "arn:aws:states:::aws-sdk:glue:startCrawler", "Parameters": {"Name": "__CRAWLER_GOLD__"}, "ResultPath": null, "Next": "WaitGold",
+            "Catch": [{"ErrorEquals": ["Glue.CrawlerRunningException"], "ResultPath": null, "Next": "WaitGold"}]},
+          "WaitGold": {"Type": "Wait", "Seconds": 30, "Next": "GoldStatus"},
+          "GoldStatus": {"Type": "Task", "Resource": "arn:aws:states:::aws-sdk:glue:getCrawler", "Parameters": {"Name": "__CRAWLER_GOLD__"}, "ResultSelector": {"state.$": "$.Crawler.State"}, "ResultPath": "$.c", "Next": "GoldDone?"},
+          "GoldDone?": {"Type": "Choice", "Choices": [{"Variable": "$.c.state", "StringEquals": "READY", "Next": "GoldCatalogued"}], "Default": "WaitGold"},
+          "GoldCatalogued": {"Type": "Succeed"}}}
+      ],
+      "Next": "PipelineSucceeded"
+    },
+    "PipelineSucceeded": {"Type": "Succeed"}
+  }
+}
