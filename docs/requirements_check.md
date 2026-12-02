@@ -20,7 +20,7 @@ Checked against `Health_Project_Details.docx` (the video repeats the doc). Statu
 | 3. Diagram made in draw.io / Miro "etc." | Met | Diagram is a hand-built SVG/PNG. The brief says "tools like", so any tool is fine; redraw in draw.io if your reviewer insists. |
 | 3. Solution design document | Met | `docs/solution_design.md`, plus the plain-English guide (Claude Doc). |
 | 3. Present to the SME, get **written approval**, then build | **Your step** | `docs/solution_design.md` §9 has the approval block to fill in. Send the design doc + diagram to your SME and paste the reply there. (The build was done first here, so the approval is after the fact.) |
-| 3. Data Lake Fundamentals course | **Your step** | Course completion is yours. |
+| 3. Data Lake Fundamentals course | **Your step** | Course materials linked from the brief: https://drive.google.com/drive/folders/1Aup9vcLep0KJczAjLgxmw_Dm_IWfyag2 |
 | 4. Working pipeline from raw ingestion to warehouse | Met | Ran live on 2 Dec 2026: 1,325,324 PBJ rows, Step Functions succeeded in ~10 min; gold star schema in Glue Catalog, queried by Athena. Screenshots in `docs/screenshots/`. |
 | 5. 3–5 metrics from the available data, with SQL / Python | Met | 5 core metrics + supporting ones, `docs/metrics_catalog.md`, SQL in `src/sql/athena/metrics/`. |
 | 6. Interactive dashboard (Streamlit) | Met | `dashboard/app.py`, ran on ECS Fargate. Six tabs, state filter. |
@@ -32,7 +32,7 @@ Checked against `Health_Project_Details.docx` (the video repeats the doc). Statu
 | 7. Data dictionary | Met | `docs/data_dictionary.md`. |
 | 7. Final dashboard | Met (torn down) | Screenshots `docs/screenshots/03…13`; `scripts/08_deploy_dashboard.sh` brings it back in ~5 min. |
 | 7. Files properly named and documented | Met | Numbered scripts and SQL, docstrings, README table. |
-| 7. Short video or presentation | **Not yet** | Not made. A slide deck can be built from the guide; or record a 3-minute screen walk-through of the dashboard yourself. |
+| 7. Short video or presentation | Met | 18-slide deck with speaker notes and live screenshots: https://claude.ai/artifact/GJMazvXAqYhX37qztq4CQs (export to PowerPoint or PDF from the deck). |
 | 7. Explain the WHY behind each technology | Met | `docs/solution_design.md` §5 and the guide's Architecture section. |
 
 ## Metrics the brief lists (it asks for 3–5 that the data supports)
