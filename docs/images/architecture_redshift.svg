@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="720" viewBox="0 0 1400 720" font-family="Helvetica, Arial, sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker><style>.t{font-size:15px;font-weight:700;fill:#1f2328}.s{font-size:12.5px;fill:#4a525b}.zl{font-size:13px;font-weight:700;fill:#57606a;letter-spacing:.05em}.l{font-size:13px;font-weight:700;fill:#1f2328}.n{font-size:13px;font-weight:700;fill:#fff}.n2{font-size:11.5px;fill:#fff}.ln{stroke:#444;stroke-width:1.8;fill:none;marker-end:url(#a)}.dl{stroke:#777;stroke-width:1.5;fill:none;stroke-dasharray:4 4;marker-end:url(#a)}</style></defs><rect width="1400" height="720" fill="#fff"/><text x="30" y="40" font-size="23" font-weight="700" fill="#1f2328">Healthcare Metrics: nurse staffing warehouse on AWS</text><text x="30" y="64" class="s">Google Drive to S3 raw files to Redshift (staging, core, mart) to a Streamlit dashboard, once a day and incrementally</text><rect x="20" y="90" width="210" height="290" rx="14" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/><text class="zl" x="36" y="114">SOURCE</text>
+<rect x="290" y="90" width="250" height="290" rx="14" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/><text class="zl" x="306" y="114">INGEST</text>
+<rect x="600" y="90" width="190" height="290" rx="14" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/><text class="zl" x="616" y="114">RAW LANDING</text>
+<rect x="850" y="90" width="530" height="290" rx="14" fill="#f7f4fd" stroke="#8c6fd1" stroke-width="1.5"/><text class="zl" x="866" y="114">WAREHOUSE: AMAZON REDSHIFT SERVERLESS</text>
+<rect x="35" y="140" width="180" height="128" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1.5"/><text class="t" x="49" y="166">Google Drive</text>
+<text class="s" x="49" y="187">PBJ master CSV</text>
+<text class="s" x="49" y="205">(daily nurse staffing)</text>
+<text class="s" x="49" y="223">20 supporting CMS CSVs</text>
+<text class="s" x="49" y="241">data dictionary PDF</text>
+<rect x="305" y="140" width="220" height="110" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1.5"/><text class="t" x="319" y="166">AWS Lambda</text>
+<text class="s" x="319" y="187">Google Drive API</text>
+<text class="s" x="319" y="205">(service account)</text>
+<text class="s" x="319" y="223">copies only new/changed files</text>
+<rect x="305" y="298" width="220" height="66" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1.5"/><text class="t" x="319" y="324">Amazon DynamoDB</text>
+<text class="s" x="319" y="345">manifest: md5 + modified time</text>
+<rect x="615" y="140" width="160" height="110" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1.5"/><text class="t" x="629" y="166">Amazon S3</text>
+<text class="s" x="629" y="187">raw files only,</text>
+<text class="s" x="629" y="205">unchanged originals</text>
+<text class="s" x="629" y="223">(all files land here)</text>
+<rect x="865" y="130" width="150" height="110" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1.5"/><text class="t" x="879" y="156">Staging tables</text>
+<text class="s" x="879" y="177">loaded with COPY</text>
+<text class="s" x="879" y="195">text columns,</text>
+<text class="s" x="879" y="213">as received</text>
+<rect x="1040" y="130" width="150" height="110" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1.5"/><text class="t" x="1054" y="156">Core tables</text>
+<text class="s" x="1054" y="177">clean, typed, deduped</text>
+<text class="s" x="1054" y="195">dim_facility</text>
+<text class="s" x="1054" y="213">fact_facility_day</text>
+<rect x="1215" y="130" width="150" height="110" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1.5"/><text class="t" x="1229" y="156">Mart tables</text>
+<text class="s" x="1229" y="177">staffing ratio, hours</text>
+<text class="s" x="1229" y="195">contract share</text>
+<text class="s" x="1229" y="213">occupancy, readmits</text>
+<rect x="865" y="290" width="385" height="76" rx="10" fill="#fff8e6" stroke="#e0b64a" stroke-width="1.5"/><text class="t" x="879" y="316">Data-quality check (SQL, before the marts)</text>
+<text class="s" x="879" y="337">bad rows go to a Redshift quarantine table with the reason;</text>
+<text class="s" x="879" y="355">too many bad rows stops the run</text>
+<path class="ln" d="M215 195 L300 195"/>
+<text class="l" x="258" y="186" text-anchor="middle">1</text>
+<path class="ln" d="M525 195 L610 195"/>
+<text class="l" x="568" y="186" text-anchor="middle">2</text>
+<path class="ln" d="M775 195 L860 195"/>
+<text class="l" x="818" y="186" text-anchor="middle">3 COPY</text>
+<path class="ln" d="M1015 185 L1035 185"/>
+<path class="dl" d="M415 250 L415 293"/>
+<path class="ln" d="M1115 240 L1115 285"/>
+<text class="l" x="1086" y="270" text-anchor="middle">4 check</text>
+<rect x="1215" y="420" width="165" height="92" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1.5"/><text class="t" x="1229" y="446">Streamlit</text>
+<text class="s" x="1229" y="467">dashboard, reads the</text>
+<text class="s" x="1229" y="485">Redshift mart tables</text>
+<path class="ln" d="M1235 290 L1235 245"/>
+<text class="l" x="1204" y="270" text-anchor="middle">passed</text>
+<path class="ln" d="M1310 240 L1310 415"/>
+<text class="l" x="1324" y="404" text-anchor="middle">5</text>
+<rect x="20" y="420" width="1160" height="196" rx="14" fill="#eef5fd" stroke="#9dc8f7" stroke-width="1.5"/><text class="t" x="40" y="448">AWS Step Functions runs the steps in order, started daily at 6:00 ET by Amazon EventBridge Scheduler</text>
+<rect x="40" y="466" width="146" height="54" rx="10" fill="#257de0"/><text class="n" x="113" y="488" text-anchor="middle">1-2 Ingest</text><text class="n2" x="113" y="507" text-anchor="middle">Drive to S3 (Lambda)</text>
+<path class="ln" d="M186 493 L199 493"/>
+<rect x="202" y="466" width="146" height="54" rx="10" fill="#257de0"/><text class="n" x="275" y="488" text-anchor="middle">Anything new?</text><text class="n2" x="275" y="507" text-anchor="middle">if not, stop here</text>
+<path class="ln" d="M348 493 L361 493"/>
+<rect x="364" y="466" width="146" height="54" rx="10" fill="#257de0"/><text class="n" x="437" y="488" text-anchor="middle">3 Load staging</text><text class="n2" x="437" y="507" text-anchor="middle">COPY from S3</text>
+<path class="ln" d="M510 493 L523 493"/>
+<rect x="526" y="466" width="146" height="54" rx="10" fill="#257de0"/><text class="n" x="599" y="488" text-anchor="middle">4a Build core</text><text class="n2" x="599" y="507" text-anchor="middle">Redshift SQL procedure</text>
+<path class="ln" d="M672 493 L685 493"/>
+<rect x="688" y="466" width="146" height="54" rx="10" fill="#257de0"/><text class="n" x="761" y="488" text-anchor="middle">4b Quality check</text><text class="n2" x="761" y="507" text-anchor="middle">Redshift SQL procedure</text>
+<path class="ln" d="M834 493 L847 493"/>
+<rect x="850" y="466" width="146" height="54" rx="10" fill="#257de0"/><text class="n" x="923" y="488" text-anchor="middle">4c Build marts</text><text class="n2" x="923" y="507" text-anchor="middle">Redshift SQL procedure</text>
+<path class="ln" d="M996 493 L1009 493"/>
+<rect x="1012" y="466" width="146" height="54" rx="10" fill="#257de0"/><text class="n" x="1085" y="488" text-anchor="middle">Mark files done</text><text class="n2" x="1085" y="507" text-anchor="middle">update the manifest</text>
+<path class="ln" d="M600 520 L600 551"/>
+<text class="l" x="655" y="541" text-anchor="middle">any step fails</text>
+<rect x="40" y="556" width="1120" height="46" rx="10" fill="#fdeeee" stroke="#e29a9a" stroke-width="1.5"/><text class="t" x="54" y="582">On failure: each step retries, then Amazon SNS e-mails an alert. Files not marked done are picked up by the next run.</text>
+<text class="t" x="30" y="652">Why these services</text>
+<text class="s" x="30" y="674">Lambda: a short file copy with no server to run. DynamoDB: remembers what was copied, which is what makes ingestion incremental. S3: keeps the original files so any load can be repeated.</text>
+<text class="s" x="30" y="694">Redshift Serverless: the one warehouse and the one transform engine (SQL), paid only while queries run. Step Functions: ordered steps, retries and a visual run history for a small daily batch.</text></svg>

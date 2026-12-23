@@ -93,3 +93,10 @@ The brief requires written SME approval of this design before the build. **Statu
 for review. Send this document plus the architecture diagram to the SME and record the reply here:
 
 > Approved by: ______  Date: ______  Comments: ______
+
+## 10. Proposed redesign: Redshift warehouse (submitted for approval, not built)
+The current review requirements ask for the staging, core and mart tables to be built inside Amazon
+Redshift, with S3 holding only the raw files. This is the design for that version. Sections 1 to 8 describe
+what is built today.
+
+![Redshift design](images/architecture_redshift.png)
