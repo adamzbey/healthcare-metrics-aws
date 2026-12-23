@@ -42,7 +42,7 @@ aws iam attach-role-policy --role-name "$INGEST_ROLE" --policy-arn arn:aws:iam::
 aws iam put-role-policy --role-name "$INGEST_ROLE" --policy-name "${TAG}-ingest-access" --policy-document "{
  \"Version\":\"2012-10-17\",\"Statement\":[
   {\"Effect\":\"Allow\",\"Action\":[\"s3:PutObject\",\"s3:DeleteObject\",\"s3:AbortMultipartUpload\"],\"Resource\":\"arn:aws:s3:::${BUCKET}/raw/*\"},
-  {\"Effect\":\"Allow\",\"Action\":[\"dynamodb:GetItem\",\"dynamodb:PutItem\"],\"Resource\":\"arn:aws:dynamodb:${AWS_REGION}:${ACCOUNT_ID}:table/${MANIFEST_TABLE}\"},
+  {\"Effect\":\"Allow\",\"Action\":[\"dynamodb:GetItem\",\"dynamodb:PutItem\",\"dynamodb:UpdateItem\"],\"Resource\":\"arn:aws:dynamodb:${AWS_REGION}:${ACCOUNT_ID}:table/${MANIFEST_TABLE}\"},
   {\"Effect\":\"Allow\",\"Action\":\"secretsmanager:GetSecretValue\",\"Resource\":\"arn:aws:secretsmanager:${AWS_REGION}:${ACCOUNT_ID}:secret:${GDRIVE_SECRET_NAME}*\"}]}"
 
 make_role "$GLUE_ROLE" glue.amazonaws.com

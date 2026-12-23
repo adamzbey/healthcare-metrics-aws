@@ -6,8 +6,11 @@ What it does, in plain words:
   2. Looks each file up in a DynamoDB "manifest" table that remembers what we already copied.
   3. Copies only files that are NEW or CHANGED (different md5 checksum / modified time)
      into the S3 raw zone, streaming them in 16 MB parts so a 220 MB CSV never sits in memory.
-  4. Records the copy in the manifest and returns the list of new S3 keys so the next
-     step (Glue) only processes what changed.
+  4. Records the copy in the manifest as "pending" and returns the datasets that still need
+     processing, so the next step (Glue) only processes what changed.
+  5. After Glue and the crawlers succeed, Step Functions calls this Lambda again with
+     {"action": "mark_processed", "files": [...]} to clear "pending". If a run fails before that,
+     the files stay pending and the next run processes them without copying them again.
 
 Auth to Google Drive - three modes:
   public (default, no secret)  the course files are shared "anyone with the link", so each file in
@@ -38,6 +41,7 @@ from urllib.parse import urlencode
 
 import boto3
 import urllib3
+from botocore.exceptions import ClientError
 
 LOG = logging.getLogger()
 LOG.setLevel(logging.INFO)
@@ -135,8 +139,11 @@ def list_folder(auth: DriveAuth, folder_id: str) -> Iterator[dict]:
 
 
 # ----------------------------------------------------------------------------- copy
-def _multipart(chunks, bucket: str, key: str, metadata: dict, md5=None) -> int:
-    """Upload an iterator of byte chunks to S3 in PART_SIZE pieces. Returns bytes written."""
+def _multipart(chunks, bucket: str, key: str, metadata: dict, md5=None, expected: int | None = None) -> int:
+    """Upload an iterator of byte chunks to S3 in PART_SIZE pieces. Returns bytes written.
+
+    If the byte count differs from `expected`, the upload is aborted, so any earlier copy at `key` survives.
+    """
     mpu = s3.create_multipart_upload(Bucket=bucket, Key=key, Metadata=metadata)
     parts, n, total, buf = [], 1, 0, bytearray()
     try:
@@ -151,6 +158,8 @@ def _multipart(chunks, bucket: str, key: str, metadata: dict, md5=None) -> int:
         if buf or not parts:
             etag = s3.upload_part(Bucket=bucket, Key=key, UploadId=mpu["UploadId"], PartNumber=n, Body=bytes(buf))["ETag"]
             parts.append({"ETag": etag, "PartNumber": n}); total += len(buf)
+        if expected is not None and total != expected:  # integrity check #1: byte count
+            raise RuntimeError(f"size mismatch for {key.rsplit('/', 1)[-1]}: got {total}, source says {expected}")
         s3.complete_multipart_upload(Bucket=bucket, Key=key, UploadId=mpu["UploadId"], MultipartUpload={"Parts": parts})
     except Exception:
         s3.abort_multipart_upload(Bucket=bucket, Key=key, UploadId=mpu["UploadId"])
@@ -165,13 +174,10 @@ def stream_to_s3(auth: DriveAuth, f: dict, bucket: str, key: str) -> int:
     if resp.status != 200:
         raise RuntimeError(f"download {f['name']} failed {resp.status}")
     try:
-        total = _multipart(resp.stream(1024 * 1024), bucket, key, {"gdrive-id": f["id"], "gdrive-md5": f.get("md5Checksum", "")})
+        return _multipart(resp.stream(1024 * 1024), bucket, key, {"gdrive-id": f["id"], "gdrive-md5": f.get("md5Checksum", "")},
+                          expected=int(f["size"]) if f.get("size") else None)
     finally:
         resp.release_conn()
-    expected = int(f.get("size") or total)
-    if total != expected:  # integrity check #1: byte count
-        raise RuntimeError(f"size mismatch for {f['name']}: got {total}, Drive says {expected}")
-    return total
 
 
 def is_changed(item: dict | None, f: dict) -> bool:
@@ -198,21 +204,41 @@ def ingest_public(file_id: str, name: str, item: dict | None, bucket: str, key: 
         if not force and item and size_hdr and version and item.get("size_header") == size_hdr and item.get("version_header") == version:
             return None  # same size and same server version: skip without downloading
         md5 = hashlib.md5()
-        total = _multipart(resp.stream(1024 * 1024), bucket, key, {"gdrive-id": file_id}, md5)
+        total = _multipart(resp.stream(1024 * 1024), bucket, key, {"gdrive-id": file_id}, md5,
+                           expected=int(size_hdr) if size_hdr else None)
     finally:
         resp.release_conn()
-    if size_hdr and int(size_hdr) != total:
-        s3.delete_object(Bucket=bucket, Key=key)
-        raise RuntimeError(f"size mismatch for {name}: got {total}, server said {size_hdr}")
     if not force and item and item.get("md5Checksum") == md5.hexdigest():
-        s3.delete_object(Bucket=bucket, Key=key)  # bytes identical to last copy: not a new version
+        if item.get("s3_key") != key:  # same-day re-run writes to the same key: that is the only copy, keep it
+            s3.delete_object(Bucket=bucket, Key=key)  # bytes identical to last copy: not a new version
         return None
     return {"md5Checksum": md5.hexdigest(), "modifiedTime": version, "size_header": size_hdr,
             "version_header": version, "size_bytes": total}
 
 
 # ----------------------------------------------------------------------------- handler
+def mark_processed(table, files: list[dict]) -> dict:
+    """Clear the pending flag, but only if the file was not copied again since this run read it."""
+    done = 0
+    for f in files:
+        try:
+            table.update_item(
+                Key={"file_id": f["file_id"]},
+                UpdateExpression="SET pending = :no, processed_at = :now",
+                ConditionExpression="ingested_at = :seen",
+                ExpressionAttributeValues={":no": False, ":now": datetime.now(timezone.utc).isoformat(), ":seen": f["ingested_at"]})
+            done += 1
+        except ClientError as exc:
+            if exc.response["Error"]["Code"] != "ConditionalCheckFailedException":
+                raise
+            LOG.info("newer copy of %s exists, left pending", f["file_id"])
+    LOG.info("marked %s of %s files processed", done, len(files))
+    return {"files_marked_processed": done}
+
+
 def lambda_handler(event, context):
+    if (event or {}).get("action") == "mark_processed":
+        return mark_processed(ddb.Table(os.environ["MANIFEST_TABLE"]), event["files"])
     cfg = load_config()
     bucket = os.environ["RAW_BUCKET"]
     prefix = os.environ.get("RAW_PREFIX", "raw/gdrive").strip("/")
@@ -221,7 +247,7 @@ def lambda_handler(event, context):
     force = bool((event or {}).get("force_full_reload"))
     only = set((event or {}).get("only_files", []))  # optional: limit a run to some file names
     ingest_date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    new_objects, skipped, unknown = [], 0, []
+    new_objects, pending, skipped, unknown = [], [], 0, []
 
     def land(file_id: str, name: str, copy_fn) -> None:
         nonlocal skipped
@@ -234,9 +260,15 @@ def lambda_handler(event, context):
         key = f"{prefix}/{dataset}/ingest_date={ingest_date}/{name}"
         meta = copy_fn(item, key)
         if meta is None:
-            skipped += 1; LOG.info("unchanged: %s", name); return
+            skipped += 1; LOG.info("unchanged: %s", name)
+            if item.get("pending"):  # copied by an earlier run that failed before processing finished
+                pending.append({"file_id": file_id, "dataset": dataset, "ingested_at": item["ingested_at"]})
+                LOG.info("still pending from an earlier run: %s", name)
+            return
+        ingested_at = datetime.now(timezone.utc).isoformat()
         table.put_item(Item={"file_id": file_id, "file_name": name, "dataset": dataset, "s3_key": key,
-                             "ingested_at": datetime.now(timezone.utc).isoformat(), **meta})
+                             "ingested_at": ingested_at, "pending": True, **meta})
+        pending.append({"file_id": file_id, "dataset": dataset, "ingested_at": ingested_at})
         new_objects.append({"dataset": dataset, "s3_key": key, "bytes": meta["size_bytes"]})
         LOG.info("copied %s -> s3://%s/%s (%s bytes)", name, bucket, key, meta["size_bytes"])
 
@@ -272,8 +304,9 @@ def lambda_handler(event, context):
         "files_unchanged": skipped,
         "unrecognised_files": unknown,
         "new_objects": new_objects,
-        "datasets_changed": ",".join(sorted({o["dataset"] for o in new_objects})) or "none",
-        "has_changes": bool(new_objects),
+        "pending_files": pending,  # copied now, or by an earlier run that failed before processing finished
+        "datasets_changed": ",".join(sorted({p["dataset"] for p in pending})) or "none",
+        "has_changes": bool(pending),
     }
-    LOG.info(json.dumps({k: v for k, v in result.items() if k != "new_objects"}))
+    LOG.info(json.dumps({k: v for k, v in result.items() if k not in ("new_objects", "pending_files")}))
     return result
