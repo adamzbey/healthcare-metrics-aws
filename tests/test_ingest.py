@@ -58,6 +58,11 @@ def keys():
     return sorted(o["Key"] for o in boto3.client("s3").list_objects_v2(Bucket="lake").get("Contents", []))
 
 
+def process(env, out):
+    """What Step Functions does once Glue and the crawlers have succeeded."""
+    env.lambda_handler({"action": "mark_processed", "files": out["pending_files"]}, None)
+
+
 def test_first_run_copies_recognised_files_only(env):
     out = env.lambda_handler({}, None)
     assert out["files_copied"] == 2 and out["unrecognised_files"] == ["random_notes.txt"]
@@ -67,13 +72,13 @@ def test_first_run_copies_recognised_files_only(env):
 
 
 def test_second_run_is_incremental(env):
-    env.lambda_handler({}, None)
+    process(env, env.lambda_handler({}, None))
     out = env.lambda_handler({}, None)
     assert out["files_copied"] == 0 and out["files_unchanged"] == 2 and not out["has_changes"]
 
 
 def test_changed_file_is_recopied(env):
-    env.lambda_handler({}, None)
+    process(env, env.lambda_handler({}, None))
     env.handler_version["F2"] = "v2"
     FILES["F2"] = (FILES["F2"][0], b"a,b\n1,3\n")
     out = env.lambda_handler({}, None)
@@ -84,3 +89,39 @@ def test_html_instead_of_file_fails_loudly(env, monkeypatch):
     monkeypatch.setattr(env.HTTP, "request", lambda *a, **k: FakeResp(b"<html>", ctype="text/html"))
     with pytest.raises(RuntimeError, match="web page"):
         env.lambda_handler({}, None)
+
+
+def test_failed_run_is_retried_until_marked_processed(env):
+    first = env.lambda_handler({}, None)
+    again = env.lambda_handler({}, None)  # Glue failed, so nothing was marked processed
+    assert again["files_copied"] == 0 and again["has_changes"]
+    assert again["datasets_changed"] == first["datasets_changed"] == "nh_provider_info,pbj_daily_nurse_staffing"
+    assert len([k for k in keys() if k.endswith(".csv")]) == 2  # raw copies are still there to process
+    env.lambda_handler({"action": "mark_processed", "files": again["pending_files"]}, None)
+    assert not env.lambda_handler({}, None)["has_changes"]
+
+
+def test_same_day_rerun_without_version_header_keeps_raw_copy(env):
+    env.handler_version.update(F1="", F2="")  # Google sent no ETag, so the bytes are compared instead
+    env.lambda_handler({}, None)
+    before = keys()
+    out = env.lambda_handler({}, None)
+    assert out["files_copied"] == 0 and keys() == before
+
+
+def test_newer_copy_stays_pending(env):
+    old = env.lambda_handler({}, None)
+    newer = env.lambda_handler({"force_full_reload": True}, None)
+    assert env.lambda_handler({"action": "mark_processed", "files": old["pending_files"]}, None)["files_marked_processed"] == 0
+    assert env.lambda_handler({"action": "mark_processed", "files": newer["pending_files"]}, None)["files_marked_processed"] == 2
+
+
+def test_short_download_keeps_earlier_copy(env, monkeypatch):
+    env.lambda_handler({}, None)
+    before = keys()
+    short = FakeResp(b"cut off", version="v2")
+    short.headers["Content-Length"] = "999"
+    monkeypatch.setattr(env.HTTP, "request", lambda *a, **k: short)
+    with pytest.raises(RuntimeError, match="size mismatch"):
+        env.lambda_handler({}, None)
+    assert keys() == before

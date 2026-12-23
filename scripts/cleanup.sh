@@ -17,6 +17,10 @@ say "schedule + state machine"
 aws scheduler delete-schedule --name "$SCHEDULE_NAME" 2>/dev/null
 aws stepfunctions delete-state-machine --state-machine-arn "arn:aws:states:${AWS_REGION}:${ACCOUNT_ID}:stateMachine:${STATE_MACHINE}" 2>/dev/null
 
+say "failure alert"
+aws events remove-targets --rule "$ALERT_RULE" --ids sns >/dev/null 2>&1; aws events delete-rule --name "$ALERT_RULE" 2>/dev/null
+aws sns delete-topic --topic-arn "arn:aws:sns:${AWS_REGION}:${ACCOUNT_ID}:${ALERT_TOPIC}" 2>/dev/null
+
 say "glue jobs, crawlers, databases"
 for j in "$JOB_SILVER" "$JOB_GOLD"; do aws glue delete-job --job-name "$j" >/dev/null 2>&1; done
 for c in "$CRAWLER_SILVER" "$CRAWLER_GOLD"; do aws glue delete-crawler --name "$c" 2>/dev/null; done

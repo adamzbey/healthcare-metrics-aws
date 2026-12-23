@@ -31,7 +31,7 @@ The AWS resources were removed after the run, so there is no live dashboard link
 | `config/datasets.json` | Which Google Drive file goes to which dataset, and which are used |
 | `src/ingestion/gdrive_incremental_ingest/` | Lambda (container image) that copies new/changed Drive files to S3 |
 | `src/glue/jobs/` | Two Spark jobs: `raw_to_silver.py`, `silver_to_gold.py`, shared logic in `hm_transforms.py` |
-| `src/orchestration/state_machine.asl.json` | Step Functions workflow: ingest → silver → gold → catalog |
+| `src/orchestration/state_machine.asl.json` | Step Functions workflow: ingest → silver → gold → catalog → mark processed |
 | `src/sql/athena/metrics/` | 13 metric and business-question queries (Athena SQL) |
 | `src/sql/athena/dq/` | Data-quality profile of the real PBJ file |
 | `dashboard/` | Streamlit app + Dockerfile (runs on ECS Fargate, reads Athena) |
@@ -50,9 +50,11 @@ bash 01_setup.sh          # bucket, DynamoDB manifest, Glue databases, Athena wo
 bash 02_build_push.sh     # build + smoke-test + push the Lambda and dashboard images to ECR
 bash 03_deploy_lambda.sh  # ingestion Lambda from the ECR image
 bash 04_deploy_glue.sh    # Glue jobs + crawlers
-bash 05_deploy_pipeline.sh# Step Functions + daily EventBridge schedule
+export ALERT_EMAIL=you@example.com   # gets an e-mail when a run fails (confirm the link AWS sends)
+bash 05_deploy_pipeline.sh# Step Functions + daily EventBridge schedule + failure alert
 bash 06_run_pipeline.sh   # run it now and wait
 bash 07_query_metrics.sh  # every metric query through Athena -> results/*.csv
+export DASH_ALLOWED_CIDR=<your ip>/32   # who may open the dashboard
 bash 08_deploy_dashboard.sh   # Streamlit on Fargate, prints the URL
 bash cleanup.sh           # remove everything
 ```

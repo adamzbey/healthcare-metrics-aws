@@ -35,6 +35,11 @@ export SCHEDULE_NAME="${TAG}-daily-ingest"
 export SCHEDULE_EXPR="cron(0 6 * * ? *)"                      # 6:00 every day
 export SCHEDULE_TZ="America/New_York"
 
+# Failure alerts (EventBridge rule -> SNS -> e-mail)
+export ALERT_TOPIC="${TAG}-pipeline-alerts"
+export ALERT_RULE="${TAG}-pipeline-failed"
+export ALERT_EMAIL="${ALERT_EMAIL:-}"                         # set before running 05: export ALERT_EMAIL=you@example.com
+
 # Query layer
 export ATHENA_WG="${TAG}-workgroup"
 

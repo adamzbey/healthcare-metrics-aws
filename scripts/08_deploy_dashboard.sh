@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # 08 - Run the Streamlit dashboard as one ECS Fargate task with a public IP. Prints the URL.
+#      First choose who may open it:  export DASH_ALLOWED_CIDR=<your ip>/32
 #      Stop it with:  bash 08_deploy_dashboard.sh stop      (cleanup.sh also stops it)
 set -euo pipefail
 source "$(dirname "$0")/config.sh"
@@ -11,6 +12,13 @@ if [ "${1:-}" = "stop" ]; then
   for t in $(aws ecs list-tasks --cluster "$DASH_CLUSTER" --query 'taskArns[]' --output text 2>/dev/null); do
     aws ecs stop-task --cluster "$DASH_CLUSTER" --task "$t" >/dev/null && echo "stopped $t"; done
   exit 0
+fi
+
+if [ -z "${DASH_ALLOWED_CIDR:-}" ]; then
+  echo "Set who may open the dashboard, then run this again:"
+  echo "  export DASH_ALLOWED_CIDR=<your ip>/32     (find your ip: open https://checkip.amazonaws.com in your own browser, not in CloudShell)"
+  echo "  export DASH_ALLOWED_CIDR=0.0.0.0/0        (anyone on the internet; the data is public CMS data)"
+  exit 1
 fi
 
 aws ecs describe-clusters --clusters "$DASH_CLUSTER" --query 'clusters[?status==`ACTIVE`]' --output text | grep -q . || \
@@ -30,13 +38,18 @@ aws iam put-role-policy --role-name "$DASH_TASK_ROLE" --policy-name "${TAG}-dash
   {\"Effect\":\"Allow\",\"Action\":[\"s3:PutObject\"],\"Resource\":\"arn:aws:s3:::${BUCKET}/athena-results/*\"},
   {\"Effect\":\"Allow\",\"Action\":[\"s3:ListBucket\",\"s3:GetBucketLocation\"],\"Resource\":\"arn:aws:s3:::${BUCKET}\"}]}"
 
-# security group: port 8501 only. Default is open to the internet because the data is public CMS data;
-# set DASH_ALLOWED_CIDR=<your.ip>/32 to restrict it.
+# security group: port 8501 only, and only from DASH_ALLOWED_CIDR. A re-run replaces the old rule.
 SG=$(aws ec2 describe-security-groups --filters Name=group-name,Values="$DASH_SG" Name=vpc-id,Values="$VPC" --query 'SecurityGroups[0].GroupId' --output text)
 if [ "$SG" = "None" ]; then
   SG=$(aws ec2 create-security-group --group-name "$DASH_SG" --description "Streamlit dashboard 8501" --vpc-id "$VPC" --query GroupId --output text)
-  aws ec2 authorize-security-group-ingress --group-id "$SG" --protocol tcp --port 8501 --cidr "${DASH_ALLOWED_CIDR:-0.0.0.0/0}" >/dev/null
 fi
+OPEN_TO=$(aws ec2 describe-security-groups --group-ids "$SG" --query 'SecurityGroups[0].IpPermissions[].IpRanges[].CidrIp' --output text)
+for cidr in $OPEN_TO; do
+  [ "$cidr" = "$DASH_ALLOWED_CIDR" ] || aws ec2 revoke-security-group-ingress --group-id "$SG" --protocol tcp --port 8501 --cidr "$cidr" >/dev/null
+done
+[[ " $(echo $OPEN_TO) " == *" $DASH_ALLOWED_CIDR "* ]] || \
+  aws ec2 authorize-security-group-ingress --group-id "$SG" --protocol tcp --port 8501 --cidr "$DASH_ALLOWED_CIDR" >/dev/null
+echo "dashboard reachable from: $DASH_ALLOWED_CIDR"
 
 aws ecs register-task-definition --family "$DASH_TASK" --requires-compatibilities FARGATE --network-mode awsvpc \
   --cpu 512 --memory 1024 --runtime-platform cpuArchitecture=X86_64,operatingSystemFamily=LINUX \

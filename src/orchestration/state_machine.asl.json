@@ -16,7 +16,7 @@
       "Choices": [{"Variable": "$.result.ingest.has_changes", "BooleanEquals": true, "Next": "RawToSilver"}],
       "Default": "NoNewFiles"
     },
-    "NoNewFiles": {"Type": "Succeed", "Comment": "Incremental run: nothing changed in Google Drive, so nothing is reprocessed (no Glue cost)."},
+    "NoNewFiles": {"Type": "Succeed", "Comment": "Incremental run: nothing changed in Google Drive and nothing is pending from a failed run, so nothing is reprocessed (no Glue cost)."},
     "RawToSilver": {
       "Type": "Task",
       "Resource": "arn:aws:states:::glue:startJobRun.sync",
@@ -51,6 +51,15 @@
           "GoldDone?": {"Type": "Choice", "Choices": [{"Variable": "$.c.state", "StringEquals": "READY", "Next": "GoldCatalogued"}], "Default": "WaitGold"},
           "GoldCatalogued": {"Type": "Succeed"}}}
       ],
+      "Next": "MarkProcessed"
+    },
+    "MarkProcessed": {
+      "Type": "Task",
+      "Comment": "Only now are the files marked as done. If any earlier step fails they stay pending and the next run picks them up.",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {"FunctionName": "__INGEST_LAMBDA__", "Payload": {"action": "mark_processed", "files.$": "$.result.ingest.pending_files"}},
+      "ResultPath": null,
+      "Retry": [{"ErrorEquals": ["States.TaskFailed"], "IntervalSeconds": 10, "MaxAttempts": 3, "BackoffRate": 2}],
       "Next": "PipelineSucceeded"
     },
     "PipelineSucceeded": {"Type": "Succeed"}
