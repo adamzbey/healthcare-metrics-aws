@@ -4,7 +4,25 @@ A unified view of US nursing-home staffing and quality: nurse-to-patient ratios,
 contract (agency) reliance, occupancy, turnover and readmissions, from raw CMS files in Google Drive
 to an interactive Streamlit dashboard. AWS services only.
 
+**Author:** Adam ([@adamzbey](https://github.com/adamzbey)), Data Engineer Academy project
+
 ![architecture](docs/images/architecture.png)
+
+## Results at a glance
+
+From the live AWS run on 2 December 2026 (1,325,324 facility-days, 14,564 nursing homes, Q2 2024):
+
+| Question | Answer |
+|---|---|
+| Does staffing rise with occupancy? | No. 3.95 nurse hours per resident day (HPRD) under 60% occupancy, 3.82 over 90%. |
+| Who has the most overtime pressure? | The data has no overtime field. By proxy (days below the 3.48 HPRD minimum, then agency share): Hill Country Nursing and Rehab, TX. |
+| How does staffing vary by ownership? | Non-profit 4.40, government 4.18, for-profit 3.65 HPRD. |
+| Is length of stay changing? | The data has no stay dates. Daily census, used instead, was flat (+0.2% April to June). |
+
+![dashboard](docs/screenshots/03_dashboard_overview_kpis.jpg)
+
+The AWS resources were removed after the run, so there is no live dashboard link. More screenshots are in
+[`docs/screenshots/`](docs/screenshots/), and `scripts/` rebuilds everything.
 
 ## What's in this repo
 
@@ -21,7 +39,8 @@ to an interactive Streamlit dashboard. AWS services only.
 | `scripts/` | CloudShell scripts: `config.sh`, `01_setup.sh` … `08_deploy_dashboard.sh`, `cleanup.sh` |
 | `local/` | Run the full pipeline on a laptop (`run_pipeline_local.py`) + sample PBJ generator |
 | `tests/` | pytest: ingestion (fake Drive + moto) and transformations (Spark) |
-| `docs/` | Solution design, data dictionary, metric catalog, data profile, SME approval request, requirements check (`requirements_check.md`) |
+| `results/` | Output of every query from the live run (CSV), plus the pipeline's data-quality report |
+| `docs/` | Solution design, data dictionary, metric catalog, data profile, requirements check, screenshots, slides and run guide |
 
 ## Deploy (AWS CloudShell, us-east-1)
 
@@ -58,3 +77,6 @@ pytest -q tests
 - [Data dictionary (files and columns used)](docs/data_dictionary.md)
 - [Metric catalog + answers to the four questions](docs/metrics_catalog.md)
 - [Initial data analysis](docs/data_profile/data_profile.md)
+- [Requirements check against the project brief](docs/requirements_check.md)
+- [Technical walkthrough slides (PDF)](docs/deliverables/Healthcare_Metrics_Technical_Build_Walkthrough.pdf)
+- [Step-by-step test run guide (PDF)](docs/deliverables/Healthcare_Metrics_Step_by_Step_Test_Run_Guide.pdf)

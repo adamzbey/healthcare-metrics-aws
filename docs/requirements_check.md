@@ -2,7 +2,7 @@
 
 Checked against `Health_Project_Details.docx` (the video repeats the doc). Status: **Met**, **Met with a stand-in**
 (the data does not hold what the brief names, so the nearest measure is used and labelled), **Partly met**, or
-**Your step** (only the student can do it).
+**Open** (not done yet).
 
 ## Step by step
 
@@ -17,23 +17,23 @@ Checked against `Health_Project_Details.docx` (the video repeats the doc). Statu
 | 2. Basic visualisations (e.g. histograms for missing values) | Met | `docs/data_profile/missing_*.png` (one per file with gaps) and `dq_PBJ_Daily_Nurse_Staffing_Q2_2024.png`. |
 | 3. Pipeline architecture, AWS services only | Met | `docs/solution_design.md` §3 and §5; diagram `docs/images/architecture.svg/.png`. Google Drive is only the source. |
 | 3. Ingest from Google Drive **incrementally** | Met | DynamoDB manifest; unchanged files skipped; a Step Functions choice step skips Glue when nothing changed. |
-| 3. Diagram made in draw.io / Miro "etc." | Met | Diagram is a hand-built SVG/PNG. The brief says "tools like", so any tool is fine; redraw in draw.io if your reviewer insists. |
-| 3. Solution design document | Met | `docs/solution_design.md`, plus the plain-English guide (Claude Doc). |
-| 3. Present to the SME, get **written approval**, then build | **Your step** | `docs/solution_design.md` §9 has the approval block to fill in. Send the design doc + diagram to your SME and paste the reply there. (The build was done first here, so the approval is after the fact.) |
-| 3. Data Lake Fundamentals course | **Your step** | Course materials linked from the brief: https://drive.google.com/drive/folders/1Aup9vcLep0KJczAjLgxmw_Dm_IWfyag2 |
+| 3. Diagram made in draw.io / Miro "etc." | Met | Diagram is a hand-built SVG/PNG. The brief says "tools like", so any tool is fine. |
+| 3. Solution design document | Met | `docs/solution_design.md`. |
+| 3. Present to the SME, get **written approval**, then build | **Open** | `docs/solution_design.md` §9 holds the approval block, not yet signed. The build was done before approval. |
+| 3. Data Lake Fundamentals course | **Open** | Course materials linked from the brief: https://drive.google.com/drive/folders/1Aup9vcLep0KJczAjLgxmw_Dm_IWfyag2 |
 | 4. Working pipeline from raw ingestion to warehouse | Met | Ran live on 2 Dec 2026: 1,325,324 PBJ rows, Step Functions succeeded in ~10 min; gold star schema in Glue Catalog, queried by Athena. Screenshots in `docs/screenshots/`. |
 | 5. 3–5 metrics from the available data, with SQL / Python | Met | 5 core metrics + supporting ones, `docs/metrics_catalog.md`, SQL in `src/sql/athena/metrics/`. |
 | 6. Interactive dashboard (Streamlit) | Met | `dashboard/app.py`, ran on ECS Fargate. Six tabs, state filter. |
 | 6. Staffing insights (nurse-to-patient ratio) | Met | Overview and Staffing tabs. |
 | 6. Facility performance (occupancy) | Met | Overview, Facilities and 4-questions tabs. |
 | 6. Visualisations: bar charts, heatmaps, trends over time | Met | Bar charts, a US state colour map (choropleth heatmap), daily trend lines, scatter plots. |
-| 7. Pipeline documentation | Met | `README.md`, `docs/solution_design.md`, plain-English guide. |
+| 7. Pipeline documentation | Met | `README.md`, `docs/solution_design.md`, `docs/deliverables/Healthcare_Metrics_Step_by_Step_Test_Run_Guide.pdf`. |
 | 7. Code files (ETL scripts, SQL) | Met | `src/`, `scripts/`, `tests/`. Public repo: github.com/adamzbey/healthcare-metrics-aws |
 | 7. Data dictionary | Met | `docs/data_dictionary.md`. |
 | 7. Final dashboard | Met (torn down) | Screenshots `docs/screenshots/03…13`; `scripts/08_deploy_dashboard.sh` brings it back in ~5 min. |
 | 7. Files properly named and documented | Met | Numbered scripts and SQL, docstrings, README table. |
-| 7. Short video or presentation | Met | 18-slide deck with speaker notes and live screenshots: https://claude.ai/artifact/GJMazvXAqYhX37qztq4CQs (export to PowerPoint or PDF from the deck). |
-| 7. Explain the WHY behind each technology | Met | `docs/solution_design.md` §5 and the guide's Architecture section. |
+| 7. Short video or presentation | Met | 23-slide technical walkthrough with live screenshots: `docs/deliverables/Healthcare_Metrics_Technical_Build_Walkthrough.pdf`. |
+| 7. Explain the WHY behind each technology | Met | `docs/solution_design.md` §5. |
 
 ## Metrics the brief lists (it asks for 3–5 that the data supports)
 
@@ -64,4 +64,4 @@ Checked against `Health_Project_Details.docx` (the video repeats the doc). Statu
 
 ## One wording difference
 The brief says "hospitals". The data is CMS **nursing-home** (skilled nursing facility) data, so the whole build says
-facility or nursing home. Worth one sentence in your submission.
+facility or nursing home.
